@@ -1,33 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-<!-- RRS + Undev app icon: top-down map tile. Blue = roadside slashing, purple = undeveloped reserve, orange = you.
+<!-- Reserves app icon: aerial patchwork of paddocks, a winding road, and the orange GPS dot.
      Kept inside the middle ~80% so round/squircle icon masks don't clip it. Build: sh icon-build.sh -->
-<rect width="512" height="512" fill="#2c3d27"/>
 <!-- paddocks -->
-<path d="M0 0 H220 L196 170 L0 196 Z" fill="#3b5233"/>
-<path d="M0 196 L196 170 L176 330 L0 356 Z" fill="#4a6440"/>
-<path d="M0 356 L176 330 L156 512 H0 Z" fill="#33472d"/>
-<path d="M290 0 H512 V128 L262 162 Z" fill="#455d3c"/>
-<path d="M512 370 V512 H246 L262 398 Z" fill="#3e5636"/>
-<!-- minor road -->
-<path d="M-10 196 L196 170 L512 128" fill="none" stroke="#6b7766" stroke-width="10"/>
-<!-- undeveloped reserve -->
-<path d="M288 196 L428 176 L446 236 L420 300 L362 326 L298 318 L278 262 Z" fill="#b27bff" fill-opacity=".6" stroke="#cfa8ff" stroke-width="10" stroke-linejoin="round"/>
-<g fill="#2f4a2a" stroke="#1f2d1f" stroke-width="3">
-<circle cx="334" cy="236" r="20"/><circle cx="372" cy="222" r="16"/><circle cx="398" cy="258" r="22"/>
-<circle cx="412" cy="216" r="13"/><circle cx="356" cy="282" r="16"/><circle cx="314" cy="280" r="12"/>
+<rect width="512" height="512" fill="#5d7a45"/>
+<path d="M0 0 H180 L168 150 L0 168 Z" fill="#7d9655"/>
+<path d="M180 0 H370 L356 128 L168 150 Z" fill="#a9b56a"/>
+<path d="M370 0 H512 V140 L356 128 Z" fill="#4e6a3b"/>
+<path d="M0 168 L168 150 L150 300 L0 316 Z" fill="#4a653a"/>
+<path d="M168 150 L356 128 L346 288 L150 300 Z" fill="#c2b878"/>
+<path d="M356 128 L512 140 V300 L346 288 Z" fill="#6f8c4c"/>
+<path d="M0 316 L150 300 L138 512 H0 Z" fill="#8ea25e"/>
+<path d="M150 300 L346 288 L336 512 H138 Z" fill="#587543"/>
+<path d="M346 288 L512 300 V512 H336 Z" fill="#a7a866"/>
+<!-- crop rows on a couple of paddocks -->
+<g stroke="#b3aa68" stroke-width="5" opacity=".7">
+<path d="M190 170 L338 152 M188 192 L337 174 M186 214 L336 196 M184 236 L335 218 M182 258 L334 240 M180 280 L333 262"/>
 </g>
-<g fill="#4f7a43">
-<circle cx="329" cy="230" r="9"/><circle cx="368" cy="217" r="7"/><circle cx="392" cy="251" r="10"/>
-<circle cx="409" cy="212" r="5"/><circle cx="351" cy="277" r="7"/><circle cx="311" cy="276" r="5"/>
+<g stroke="#96975a" stroke-width="5" opacity=".6">
+<path d="M362 318 L512 330 M361 342 L512 354 M360 366 L512 378 M359 390 L512 402 M358 414 L512 426"/>
 </g>
-<!-- rural road with its slashed roadside either side -->
-<g fill="none">
-<path id="rd" d="M214 -20 C204 120 236 200 214 300 C198 380 168 430 152 540" stroke="#2f9bff" stroke-width="92"/>
-<path d="M214 -20 C204 120 236 200 214 300 C198 380 168 430 152 540" stroke="#4fb8ff" stroke-width="92" stroke-opacity=".35" stroke-dasharray="2 10"/>
-<path d="M214 -20 C204 120 236 200 214 300 C198 380 168 430 152 540" stroke="#2e3438" stroke-width="34"/>
-<path d="M214 -20 C204 120 236 200 214 300 C198 380 168 430 152 540" stroke="#ffffff" stroke-width="4" stroke-dasharray="18 16"/>
+<!-- fence lines / hedgerows -->
+<g fill="none" stroke="#33472b" stroke-width="7" stroke-linecap="round" opacity=".85">
+<path d="M180 0 L168 150 L150 300 L138 512"/>
+<path d="M370 0 L356 128 L346 288 L336 512"/>
+<path d="M0 168 L168 150 L356 128 L512 140"/>
+<path d="M0 316 L150 300 L346 288 L512 300"/>
 </g>
-<!-- you are here -->
-<circle cx="208" cy="338" r="46" fill="#ff8a1f" fill-opacity=".28"/>
-<circle cx="208" cy="338" r="24" fill="#ff8a1f" stroke="#ffffff" stroke-width="8"/>
+<!-- tree clumps -->
+<g fill="#2c4126">
+<circle cx="420" cy="60" r="18"/><circle cx="446" cy="76" r="14"/><circle cx="402" cy="82" r="12"/>
+<circle cx="70" cy="240" r="16"/><circle cx="94" cy="256" r="12"/>
+<circle cx="420" cy="214" r="13"/><circle cx="186" cy="396" r="15"/><circle cx="208" cy="414" r="11"/>
+</g>
+<!-- winding road -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-20 110 C80 90 140 150 200 210 C260 270 330 230 350 300 C370 370 260 380 240 450 C230 490 260 520 270 540" stroke="#2b3034" stroke-width="44"/>
+<path d="M-20 110 C80 90 140 150 200 210 C260 270 330 230 350 300 C370 370 260 380 240 450 C230 490 260 520 270 540" stroke="#3c4347" stroke-width="34"/>
+<path d="M-20 110 C80 90 140 150 200 210 C260 270 330 230 350 300 C370 370 260 380 240 450 C230 490 260 520 270 540" stroke="#ffffff" stroke-width="4" stroke-dasharray="16 14"/>
+</g>
+<!-- GPS dot -->
+<circle cx="296" cy="262" r="50" fill="#ff8a1f" fill-opacity=".3"/>
+<circle cx="296" cy="262" r="26" fill="#ff8a1f" stroke="#ffffff" stroke-width="9"/>
 </svg>
