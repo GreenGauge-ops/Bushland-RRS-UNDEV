@@ -1,0 +1,15 @@
+{
+  "name": "RRS + Undev - Roadsides & Undeveloped Reserves",
+  "short_name": "RRS Undev",
+  "description": "Live map of City of Casey rural roadside slashing areas and undeveloped reserves, from Casey Open Data.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1109",
+  "theme_color": "#1f2d1f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a93a0"/><stop offset="1" stop-color="#cfd9de"/></linearGradient></defs>
+<rect width="512" height="512" fill="url(#sk)"/>
+<path d="M0 200 L512 200 L512 512 L0 512 Z" fill="#3f5a3b"/>
+<path d="M156 200 L356 200 L708.9 512 L-196.9 512 Z" fill="#98ad89"/>
+<path d="M222 200 L290 200 L410 512 L102 512 Z" fill="#2e3438"/>
+<path d="M248.3 556.5 L263.7 556.5 L262.2 469.1 L249.8 469.1 Z" fill="#ffffff"/><path d="M252.2 334.0 L259.9 334.0 L259.4 306.9 L252.6 306.9 Z" fill="#ffffff"/><path d="M253.1 278.4 L258.9 278.4 L258.6 262.7 L253.4 262.7 Z" fill="#ffffff"/><path d="M253.7 245.1 L258.3 245.1 L258.1 234.8 L253.9 234.8 Z" fill="#ffffff"/><path d="M254.1 222.8 L257.9 222.8 L257.8 215.6 L254.2 215.6 Z" fill="#ffffff"/><path d="M254.3 206.9 L257.6 206.9 L257.6 201.6 L254.4 201.6 Z" fill="#ffffff"/>
+<path d="M-24 203 C-26 172 -4 152 22 158 C34 140 66 138 80 156 C90 150 104 152 110 164 C118 160 128 162 134 170 C146 148 176 138 198 154 C206 146 222 146 230 158 C244 130 286 122 306 146 C318 140 336 144 342 158 C350 154 360 156 364 164 C380 142 414 134 436 152 C446 146 462 148 468 160 C480 150 500 150 508 162 C516 156 530 158 536 170 L536 203 Z" fill="#1f2d1f"/>
+
+</svg>

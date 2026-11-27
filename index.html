@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>RRS + Undev</title>
+<meta name="theme-color" content="#1f2d1f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{
+  /* Misty pine: #0a1109 night · #1f2d1f forest · #3f5a3b pine · #98ad89 sage · #7a93a0 slate · #cfd9de mist */
+  --card:#fff; --wash:#e4ebee; --header:#1f2d1f; --header2:#0a1109; --pop:#98ad89;
+  --accent:#3f5a3b; --slate:#7a93a0; --ink:#0a1109; --muted:#4f6470; --line:#cfd9de;
+  --r:3px; --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--header)}
+html,body{margin:0;height:100%;font:15px/1.45 var(--sans);color:var(--ink);-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none}
+input{font:inherit;-webkit-user-select:text;user-select:text}
+button{font:inherit;cursor:pointer}
+
+header{background:var(--header);color:#fff;border-bottom:3px solid var(--pop);padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
+  display:flex;align-items:center;gap:8px;z-index:1000;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+header h1{margin:0;flex:1;min-width:0;font-size:1.15rem;font-weight:800;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{display:block;font-size:.7rem;font-weight:500;letter-spacing:0;color:var(--line)}
+.hbtn{background:var(--header2);color:#fff;border:1px solid rgba(152,173,137,.6);border-radius:var(--r);height:40px;min-width:40px;padding:0 10px;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.hbtn svg{width:19px;height:19px}
+
+#stage{flex:1;position:relative;overflow:hidden}
+#map{position:absolute;inset:0;background:#0a1109}
+.leaflet-control-attribution{font-size:9px}
+.fab{position:absolute;right:12px;z-index:800;width:48px;height:48px;border-radius:var(--r);border:none;background:var(--header);color:#fff;
+  box-shadow:0 2px 10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+.fab svg{width:23px;height:23px}
+.fab.on{background:var(--slate)}
+#gpsBtn{top:12px} #layerBtn{top:66px}
+#layerMenu{position:absolute;right:68px;top:66px;z-index:850;background:var(--card);border-radius:var(--r);box-shadow:0 4px 18px rgba(0,0,0,.35);padding:6px;display:none;min-width:180px}
+#layerMenu.open{display:block}
+#layerMenu button{display:block;width:100%;text-align:left;background:none;border:none;padding:10px;border-radius:var(--r)}
+#layerMenu button.on{background:var(--wash);font-weight:700}
+#layerMenu .h{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:4px 10px}
+
+/* "you're on" pill */
+#here{position:absolute;left:12px;right:72px;top:12px;z-index:820;display:none;background:var(--header);color:#fff;border-radius:var(--r);
+  padding:9px 12px;box-shadow:0 2px 12px rgba(0,0,0,.45);font-size:.9rem;cursor:pointer}
+#here.show{display:block}
+#here b{color:var(--pop)}
+#here.on{background:var(--accent)}
+#here.on b{color:#fff}
+
+/* bottom sheet */
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:900;background:var(--card);border-radius:10px 10px 0 0;box-shadow:0 -4px 22px rgba(0,0,0,.3);
+  max-height:62%;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#sheet.hidden{display:none}
+.grab{display:flex;align-items:center;gap:8px;padding:12px 10px 4px 16px;position:relative}
+.grab::before{content:"";position:absolute;left:50%;top:5px;width:38px;height:4px;margin-left:-19px;border-radius:9px;background:var(--line)}
+.grab h2{margin:4px 0 0;flex:1;min-width:0;font-size:1.08rem;line-height:1.25}
+.grab .x{background:none;border:none;font-size:1.35rem;color:var(--muted);padding:2px 8px}
+#sheetBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 16px;-webkit-overflow-scrolling:touch}
+@media (min-width:800px){
+  #sheet{left:12px;right:auto;top:12px;bottom:12px;width:380px;max-height:none;border-radius:var(--r)}
+  .grab::before{display:none}
+  #here{left:404px;right:auto;max-width:420px}
+}
+.sub{color:var(--muted);font-size:.88rem;margin:0 0 10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.9rem;margin:6px 0 14px}
+.kv b{color:var(--muted);font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:var(--r);border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-weight:700;text-decoration:none;margin:0 0 8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn svg{width:19px;height:19px}
+.note{font-size:.8rem;color:var(--muted);background:var(--wash);border-radius:var(--r);padding:8px 10px;margin:10px 0 0}
+input.q{width:100%;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;margin:0 0 6px;background:#fff;color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--wash);cursor:pointer}
+.list li .t{flex:1;min-width:0}
+.list li .t div:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list li .t div+div{font-size:.8rem;color:var(--muted)}
+.list li .d{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.fresh{font-size:.75rem;color:var(--muted);margin:10px 0 0}
+
+.leaflet-tooltip.rlbl{background:rgba(10,17,9,.78);color:#fff;border:none;border-radius:var(--r);padding:2px 6px;font-size:11px;font-weight:600;box-shadow:none}
+.leaflet-tooltip.rlbl::before{display:none}
+.gpsdot{background:#ff7a1a;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(255,122,26,.45)}
+
+#msg{position:absolute;inset:0;z-index:700;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:30px;pointer-events:none}
+#msg.hidden{display:none}
+#msg button{pointer-events:auto;margin-top:12px;background:var(--pop);color:var(--header2);border:none;border-radius:var(--r);padding:10px 16px;font-weight:800}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 128px);transform:translateX(-50%);z-index:2000;background:var(--header);color:#fff;
+  padding:9px 14px;border-radius:var(--r);font-size:.88rem;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+#a2hs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2400;display:none;align-items:center;gap:10px;
+  background:var(--header);color:#fff;border:2px solid var(--pop);border-radius:var(--r);padding:8px;box-shadow:0 6px 22px rgba(0,0,0,.45);max-width:440px;margin:0 auto}
+#a2hs.show{display:flex}
+#a2hs img{width:42px;height:42px;border-radius:22%;flex:none}
+#a2hs span{flex:1;font-size:.88rem;line-height:1.3}
+#a2hs span b{display:block;font-size:.95rem}
+#a2hs .go{background:var(--pop);color:var(--header);border:none;border-radius:var(--r);padding:10px 14px;font-weight:800;white-space:nowrap}
+#a2hs .no{background:none;border:none;color:var(--line);font-size:1.2rem;padding:6px}
+.steps{margin:4px 0 10px;padding-left:20px}
+.steps li{margin:0 0 8px}
+#updBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);z-index:2500;display:none;align-items:center;gap:12px;
+  background:var(--header);color:#fff;border:2px solid var(--pop);border-radius:var(--r);padding:8px 8px 8px 14px;box-shadow:0 6px 22px rgba(0,0,0,.45);font-weight:600;white-space:nowrap}
+#updBar.show{display:flex}
+#updBar button{background:var(--pop);color:var(--header);border:none;border-radius:var(--r);padding:9px 14px;font-weight:800}
+#kinds{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:810;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+#kinds button{display:flex;align-items:center;gap:6px;background:var(--header);color:#fff;border:none;border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#kinds button.off{opacity:.45;text-decoration:line-through}
+#kinds i,.kdot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+@media (max-width:799px){ #sheet:not(.hidden) ~ #kinds{display:none} }
+@media (min-width:800px){ #kinds{left:404px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>RRS<small id="subline">Roadsides &amp; undeveloped reserves · City of Casey</small></h1>
+  <button class="hbtn" id="helpBtn" aria-label="How to use">?</button>
+  <button class="hbtn" id="searchBtn" aria-label="Find a roadside">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+  </button>
+</header>
+<div id="stage">
+  <div id="map"></div>
+  <div id="msg">Loading…</div>
+  <div id="here"></div>
+  <button class="fab" id="gpsBtn" aria-label="Show my location">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+  </button>
+  <button class="fab" id="layerBtn" aria-label="Base map">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+  </button>
+  <div id="layerMenu"></div>
+  <div id="kinds"></div>
+  <div id="sheet" class="hidden">
+    <div class="grab"><h2 id="sheetTitle"></h2><button class="x" id="sheetX" aria-label="Close">✕</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="a2hs"><img src="icon-192.png" alt=""><span><b>Add RRS + Undev to your home screen</b>Opens like an app.</span><button class="go" id="a2hsGo">Add</button><button class="no" id="a2hsNo" aria-label="Not now">✕</button></div>
+<div id="updBar"><span>New version ready</span><button id="updGo">Refresh</button></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+"use strict";
+/* ============================================================
+   RRS: read-only map of City of Casey rural roadside slashing.
+   Pulls the roadsides LIVE from Casey Open Data (parks-reserves-ply-t1eam,
+   prtype = "Roadside Slashing") every time it opens with signal; the
+   service worker keeps the last copy so it still works with no signal.
+   ============================================================ */
+const API = "https://data.casey.vic.gov.au/api/explore/v2.1/catalog/datasets/parks-reserves-ply-t1eam/exports/geojson"
+  + "?where=" + encodeURIComponent('prtype="Roadside Slashing"')
+  + "&select=" + "t1key,parkresname,parkresaddress,suburb,ward,prarea_m2,melwayref,latitude,longitude,gismoddate,geo_shape";
+const API_UNDEV = API.replace(encodeURIComponent('prtype="Roadside Slashing"'), encodeURIComponent('prtype="Undeveloped Reserve"'));
+const KIND = {road:{label:"Roadside", many:"Roadsides", col:"#2f9bff", sel:"#4fb8ff"}, undev:{label:"Undeveloped reserve", many:"Undeveloped reserves", col:"#b27bff", sel:"#cfa8ff"}};
+const showKind = Object.assign({road:true, undev:true}, lsGet("rrs_kinds",{}));
+const ON_ROAD_M = 25;      // within this many metres of a roadside counts as "on" it
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function lsGet(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+let toastT; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600); }
+const fmtA = m2 => m2>=10000 ? (m2/10000).toFixed(2)+" ha" : Math.round(m2).toLocaleString()+" m²";
+const fmtD = m => m<1000 ? Math.round(m)+" m" : (m/1000).toFixed(m<10000?1:0)+" km";
+// gismoddate "20251024132913.893" -> "24 Oct 2025"
+function fmtMod(s){ if(!s||s.length<8) return ""; const d=new Date(+s.slice(0,4), +s.slice(4,6)-1, +s.slice(6,8)); return d.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"}); }
+
+/* ---------- map ---------- */
+const BASES = {
+  ghyb:{name:"Satellite + road names", url:"https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", o:{subdomains:["mt0","mt1","mt2","mt3"],maxZoom:21,maxNativeZoom:20,attribution:"Imagery © Google"}},
+  gsat:{name:"Satellite",              url:"https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", o:{subdomains:["mt0","mt1","mt2","mt3"],maxZoom:21,maxNativeZoom:20,attribution:"Imagery © Google"}},
+  groad:{name:"Street map",            url:"https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", o:{subdomains:["mt0","mt1","mt2","mt3"],maxZoom:21,maxNativeZoom:20,attribution:"Map © Google"}},
+  osm:{name:"OpenStreetMap",           url:"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", o:{maxZoom:19,attribution:"© OpenStreetMap contributors"}},
+};
+let map, baseLayer, baseKey = lsGet("rrs_base","ghyb"); if(!BASES[baseKey]) baseKey="ghyb";
+map = L.map("map",{zoomControl:false,maxZoom:21}).setView([-38.13,145.33],11);
+map.createPane("roads").style.zIndex=410;
+function setBase(k){
+  if(baseLayer) map.removeLayer(baseLayer);
+  baseLayer=L.tileLayer(BASES[k].url,BASES[k].o).addTo(map); baseLayer.bringToBack();
+  baseKey=k; lsSet("rrs_base",k);
+  if(map.getZoom()>BASES[k].o.maxZoom) map.setZoom(BASES[k].o.maxZoom);
+  $("layerMenu").innerHTML=`<div class="h">Base map</div>`+Object.entries(BASES).map(([key,b])=>`<button class="${key===baseKey?"on":""}" data-base="${key}">${b.name}</button>`).join("");
+}
+setBase(baseKey);
+$("layerBtn").onclick=()=>$("layerMenu").classList.toggle("open");
+$("layerMenu").onclick=e=>{ const b=e.target.closest("[data-base]"); if(b){ setBase(b.dataset.base); $("layerMenu").classList.remove("open"); } };
+
+/* ---------- data ---------- */
+let roads=null, byKey={}, roadLayer=null, labelLayer=L.layerGroup(), selKey=null, lastLayerClick=0;
+let fetchedAt=null, fromCache=false;
+
+async function loadRoads(){
+  $("msg").classList.remove("hidden"); $("msg").textContent="Loading roadsides…";
+  let res;
+  try{
+    res = await fetch(API,{cache:"no-store"});
+    if(!res.ok) throw new Error(res.status);
+    fromCache = res.headers.get("x-rrs-cache")==="1";   // set by the service worker when offline
+    roads = await res.json();
+    roads.features.forEach(f=>f.properties.kind="road");
+    try{
+      const u = await fetch(API_UNDEV,{cache:"no-store"});
+      if(u.ok){ const uj = await u.json(); uj.features.forEach(f=>{ f.properties.kind="undev"; roads.features.push(f); }); }
+    }catch(e){}
+  }catch(e){
+    $("msg").innerHTML=`Couldn't reach Casey Open Data.<br>Check your signal and try again.<br><button id="retry">Try again</button>`;
+    $("retry").onclick=loadRoads; return;
+  }
+  fetchedAt = fromCache ? (res.headers.get("x-rrs-date")||lsGet("rrs_fetched",null)) : new Date().toISOString();
+  if(!fromCache) lsSet("rrs_fetched",fetchedAt);
+  build();
+}
+function build(){
+  byKey={};
+  roads.features.forEach(f=>{ const p=f.properties; (byKey[p.t1key]=byKey[p.t1key]||[]).push(f); });
+  if(roadLayer) map.removeLayer(roadLayer);
+  roadLayer = L.geoJSON(roads,{pane:"roads",renderer:L.canvas({pane:"roads",padding:.5,tolerance:10}),style:roadStyle,
+    onEachFeature:(f,l)=>l.on("click",()=>{ if(!showKind[f.properties.kind]) return; lastLayerClick=Date.now(); select(f.properties.t1key); })}).addTo(map);
+  buildLabels();
+  $("msg").classList.add("hidden");
+  maybeOfferHome();
+  const c=renderKinds();
+  $("subline").textContent = `${c.road} roadsides · ${c.undev} undeveloped · ${fromCache?"offline copy":"live"}`;
+  if(fromCache) toast("No signal, showing the last copy you downloaded");
+  if(!lsGet("rrs_view",null)) map.fitBounds(roadLayer.getBounds(),{padding:[20,20]});
+  if(lastFix) updateHere();
+}
+function roadStyle(f){
+  const K=KIND[f.properties.kind]||KIND.road;
+  if(!showKind[f.properties.kind] && f.properties.t1key!==selKey) return {opacity:0,fillOpacity:0,weight:0};
+  return f.properties.t1key===selKey
+    ? {color:"#ffffff",weight:5,opacity:1,fillColor:K.sel,fillOpacity:.45}
+    : {color:K.col,weight:3,opacity:.95,fillColor:K.col,fillOpacity:.18};
+}
+function renderKinds(){
+  const c={road:0,undev:0}; Object.values(byKey).forEach(p=>c[p[0].properties.kind]++);
+  $("kinds").innerHTML=["road","undev"].filter(k=>c[k]).map(k=>`<button data-kind="${k}" class="${showKind[k]?"":"off"}"><i style="background:${KIND[k].col}"></i>${KIND[k].many} ${c[k]}</button>`).join("");
+  return c;
+}
+// one name label per roadside, on its biggest part; only shown zoomed in so the map isn't cluttered
+function buildLabels(){
+  labelLayer.clearLayers();
+  Object.values(byKey).forEach(parts=>{
+    const big = parts.reduce((a,b)=>(b.properties.prarea_m2||0)>(a.properties.prarea_m2||0)?b:a);
+    const c = L.geoJSON(big).getBounds().getCenter();
+    L.tooltip({permanent:true,direction:"center",className:"rlbl",interactive:false}).setLatLng(c).setContent(esc(big.properties.parkresname)).addTo(labelLayer);
+  });
+  syncLabels();
+}
+function syncLabels(){ const want=map.getZoom()>=15 && showKind.road && showKind.undev; if(want && !map.hasLayer(labelLayer)) labelLayer.addTo(map); if(!want && map.hasLayer(labelLayer)) map.removeLayer(labelLayer); }
+map.on("zoomend",syncLabels);
+map.on("moveend",()=>lsSet("rrs_view",{c:map.getCenter(),z:map.getZoom()}));
+(()=>{ const v=lsGet("rrs_view",null); if(v&&v.c) map.setView(v.c,v.z); })();
+
+/* ---------- geometry: distance from a point to a roadside (metres) ---------- */
+function ringsOf(f){ const g=f.geometry; return g.type==="Polygon" ? [g.coordinates] : g.coordinates; }
+function inRing(x,y,r){ let c=false; for(let i=0,j=r.length-1;i<r.length;j=i++){ const a=r[i],b=r[j]; if(((a[1]>y)!==(b[1]>y)) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; }
+// returns {d, pt:[lat,lng]} = distance to the roadside (0 if inside) and the nearest point on it
+function distTo(parts, lat, lng){
+  const kx = 111320*Math.cos(lat*Math.PI/180), ky = 110540;
+  let best={d:Infinity,pt:null};
+  parts.forEach(f=>ringsOf(f).forEach(poly=>{
+    if(inRing(lng,lat,poly[0]) && !poly.slice(1).some(h=>inRing(lng,lat,h))){ best={d:0,pt:[lat,lng]}; return; }
+    poly.forEach(r=>{ for(let i=0;i<r.length-1;i++){
+      const ax=(r[i][0]-lng)*kx, ay=(r[i][1]-lat)*ky, bx=(r[i+1][0]-lng)*kx, by=(r[i+1][1]-lat)*ky;
+      const dx=bx-ax, dy=by-ay, l2=dx*dx+dy*dy; let t=l2?-(ax*dx+ay*dy)/l2:0; t=Math.max(0,Math.min(1,t));
+      const px=ax+t*dx, py=ay+t*dy, d=Math.hypot(px,py);
+      if(d<best.d) best={d,pt:[lat+py/ky, lng+px/kx]};
+    }});
+  }));
+  return best;
+}
+function nearestRoads(lat,lng){ return Object.entries(byKey).map(([k,parts])=>({k,parts,...distTo(parts,lat,lng)})).sort((a,b)=>a.d-b.d); }
+
+/* ---------- selecting a roadside ---------- */
+function select(k, zoom){
+  selKey=k; roadLayer.setStyle(roadStyle);
+  const parts=byKey[k], p=parts[0].properties, n=parts.length;
+  const area=parts.reduce((s,f)=>s+(+f.properties.prarea_m2||0),0);
+  const mod=parts.map(f=>f.properties.gismoddate||"").sort().pop();
+  // directions go to the nearest bit of the roadside if we know where you are, else council's access point
+  let dest=[+p.latitude,+p.longitude], away="";
+  if(lastFix){ const r=distTo(parts,lastFix[0],lastFix[1]); if(r.pt) dest=r.pt; away = r.d<=ON_ROAD_M ? "You're on it" : fmtD(r.d)+" away"; }
+  const dir=`https://www.google.com/maps/dir/?api=1&destination=${dest[0].toFixed(6)},${dest[1].toFixed(6)}&travelmode=driving`;
+  $("sheetTitle").textContent=p.parkresname||KIND[p.kind].label;
+  $("sheetBody").innerHTML=`
+    <p class="sub">${esc([p.parkresaddress,p.suburb].filter(Boolean).join(", "))}${away?` · <b>${esc(away)}</b>`:""}</p>
+    <div class="kv">
+      <b>Type</b><span>${esc(KIND[p.kind].label)}</span>
+      <b>Area</b><span>${fmtA(area)}${n>1?` in ${n} sections`:""}</span>
+      <b>Suburb</b><span>${esc(p.suburb||"")}</span>
+      <b>Ward</b><span>${esc(p.ward||"")}</span>
+      ${p.melwayref?`<b>Melway</b><span>${esc(p.melwayref)}</span>`:""}
+      <b>Asset no.</b><span>${esc(p.t1key)}</span>
+    </div>
+    <a class="btn primary" href="${dir}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>Directions in Google Maps</a>
+    <button class="btn" id="fitBtn">Show all of it</button>
+    ${n>1?`<div class="note">This ${p.kind==="undev"?"reserve":"roadside"} is in ${n} separate sections. They're all highlighted on the map.</div>`:""}
+    <div class="fresh">Council data last updated ${esc(fmtMod(mod))}.</div>`;
+  $("fitBtn").onclick=()=>fitTo(k);
+  $("sheet").classList.remove("hidden");
+  if(zoom) fitTo(k);
+}
+function fitTo(k){
+  const b=L.geoJSON({type:"FeatureCollection",features:byKey[k]}).getBounds();
+  const phone=innerWidth<800, h=$("sheet").classList.contains("hidden")?0:$("sheet").offsetHeight;
+  map.fitBounds(b, phone ? {paddingTopLeft:[30,70],paddingBottomRight:[30,h+20],maxZoom:18} : {paddingTopLeft:[410,30],paddingBottomRight:[70,30],maxZoom:18});
+}
+function closeSheet(){ $("sheet").classList.add("hidden"); if(selKey){ selKey=null; roadLayer.setStyle(roadStyle); } }
+$("sheetX").onclick=closeSheet;
+$("kinds").onclick=e=>{
+  const b=e.target.closest("[data-kind]"); if(!b) return; const k=b.dataset.kind;
+  showKind[k]=!showKind[k]; if(!showKind.road&&!showKind.undev) showKind[k==="road"?"undev":"road"]=true;   // never hide everything
+  lsSet("rrs_kinds",showKind); roadLayer.setStyle(roadStyle); renderKinds(); syncLabels();
+  if(selKey && !showKind[byKey[selKey][0].properties.kind]) closeSheet();
+};
+map.on("click",()=>{ if(Date.now()-lastLayerClick<80) return; $("layerMenu").classList.remove("open"); closeSheet(); });
+
+/* ---------- search ---------- */
+$("searchBtn").onclick=()=>{
+  if(!roads) return;
+  selKey=null; roadLayer.setStyle(roadStyle);
+  $("sheetTitle").textContent="Find a roadside";
+  $("sheetBody").innerHTML=`<input class="q" id="q" placeholder="Name, suburb or asset no." autocomplete="off"><ul class="list" id="qList"></ul>
+    <button class="btn" id="csvBtn" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Export roadside list (CSV)</button>
+    <div class="fresh" id="freshLine"></div>`;
+  $("csvBtn").onclick=exportCSV;
+  $("sheet").classList.remove("hidden");
+  const run=()=>{
+    const q=$("q").value.trim().toLowerCase();
+    let rows=Object.entries(byKey).map(([k,parts])=>({k,p:parts[0].properties,n:parts.length,d:lastFix?distTo(parts,lastFix[0],lastFix[1]).d:null}))
+      .filter(r=>!q||[r.p.parkresname,r.p.suburb,r.p.parkresaddress,r.k,r.p.ward].join(" ").toLowerCase().includes(q));
+    rows.sort((a,b)=>{ const na=q&&String(a.p.parkresname).toLowerCase().includes(q)?0:1, nb=q&&String(b.p.parkresname).toLowerCase().includes(q)?0:1;
+      return na-nb || (a.d!=null&&!q ? a.d-b.d : String(a.p.parkresname).localeCompare(String(b.p.parkresname))); });
+    $("qList").innerHTML=rows.map(r=>`<li data-k="${esc(r.k)}"><i class="kdot" style="background:${KIND[r.p.kind].col}"></i><span class="t"><div>${esc(r.p.parkresname)}</div><div>${r.p.kind==="undev"?"Undeveloped reserve · ":""}${esc(r.p.suburb||"")}${r.n>1?` · ${r.n} sections`:""}</div></span>${r.d!=null?`<span class="d">${r.d<=ON_ROAD_M?"here":fmtD(r.d)}</span>`:""}</li>`).join("")
+      || `<li><span class="t"><div>No match</div></span></li>`;
+  };
+  $("q").oninput=run; run();
+  $("freshLine").textContent = (lastFix?"Sorted by distance from you. ":"") + (fetchedAt?`Downloaded ${new Date(fetchedAt).toLocaleString("en-AU",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}${fromCache?" (offline copy)":""}.`:"");
+};
+$("sheetBody").addEventListener("click",e=>{ const li=e.target.closest("li[data-k]"); if(li) select(li.dataset.k,true); });
+
+/* ---------- export: one CSV row per roadside ---------- */
+const csvCell = v => { const t=String(v==null?"":v); return /[",\n\r]/.test(t) ? '"'+t.replace(/"/g,'""')+'"' : t; };
+const csvDate = s => { const d=new Date(s); const p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+async function exportCSV(){
+  if(!roads) return;
+  const head=["Asset no. (t1key)","Type","Name","Address","Suburb","Ward","Melway","Sections","Area m2","Area ha","Council data updated"];
+  const rows=Object.entries(byKey).sort((a,b)=>String(a[1][0].properties.parkresname).localeCompare(String(b[1][0].properties.parkresname))).map(([k,parts])=>{
+    const p=parts[0].properties, area=parts.reduce((s,f)=>s+(+f.properties.prarea_m2||0),0), mod=parts.map(f=>f.properties.gismoddate||"").sort().pop();
+    const row=[k,KIND[p.kind].label,p.parkresname,p.parkresaddress,p.suburb,p.ward,p.melwayref,parts.length,area.toFixed(1),(area/10000).toFixed(3),fmtMod(mod)];
+    return row;
+  });
+  const csv="﻿"+[head,...rows].map(r=>r.map(csvCell).join(",")).join("\r\n");
+  const d=new Date(), name=`rrs-undev-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.csv`;
+  const file=new File([csv],name,{type:"text/csv"});
+  // phones: hand it to the share sheet (email, Drive, Teams...); computers: plain download
+  if(matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],title:name}); return; }catch(e){ if(e.name==="AbortError") return; }
+  }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast(`Exported ${rows.length} rows`);
+}
+
+/* ---------- GPS + "you're on" ---------- */
+let gpsWatch=null, gpsMarker=null, gpsAcc=null, lastFix=null, centred=false;
+$("gpsBtn").onclick=()=>{
+  if(gpsWatch!=null){
+    if(gpsMarker && !map.getBounds().contains(gpsMarker.getLatLng())){ map.setView(gpsMarker.getLatLng(),Math.max(map.getZoom(),16)); return; }
+    navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; lastFix=null; $("gpsBtn").classList.remove("on"); $("here").classList.remove("show");
+    if(gpsMarker){ map.removeLayer(gpsMarker); map.removeLayer(gpsAcc); gpsMarker=gpsAcc=null; } return;
+  }
+  if(!navigator.geolocation){ toast("No GPS on this device"); return; }
+  centred=false; $("gpsBtn").classList.add("on"); toast("Finding you…");
+  gpsWatch=navigator.geolocation.watchPosition(p=>{
+    const ll=[p.coords.latitude,p.coords.longitude]; lastFix=ll;
+    if(!gpsMarker){
+      gpsAcc=L.circle(ll,{radius:p.coords.accuracy,color:"#ff7a1a",weight:1,fillOpacity:.1,interactive:false}).addTo(map);
+      gpsMarker=L.marker(ll,{icon:L.divIcon({className:"gpsdot",iconSize:[18,18]}),interactive:false,zIndexOffset:1000}).addTo(map);
+    } else { gpsMarker.setLatLng(ll); gpsAcc.setLatLng(ll).setRadius(p.coords.accuracy); }
+    if(!centred){ centred=true; map.setView(ll,Math.max(map.getZoom(),16)); }
+    updateHere();
+  }, err=>{ toast("Location: "+err.message); $("gpsBtn").classList.remove("on"); gpsWatch=null; }, {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+};
+let hereKey=null;
+function updateHere(){
+  if(!roads||!lastFix) return;
+  const n=nearestRoads(lastFix[0],lastFix[1])[0]; if(!n) return;
+  hereKey=n.k; const name=esc(n.parts[0].properties.parkresname);
+  const on=n.d<=ON_ROAD_M;
+  $("here").innerHTML = on ? `You're on <b>${name}</b>` : `Nearest roadside: <b>${name}</b>, ${fmtD(n.d)}`;
+  $("here").classList.toggle("on",on); $("here").classList.add("show");
+}
+$("here").onclick=()=>{ if(hereKey) select(hereKey,true); };
+
+/* ---------- help ---------- */
+$("helpBtn").onclick=()=>{
+  selKey=null; if(roadLayer) roadLayer.setStyle(roadStyle);
+  $("sheetTitle").textContent="How to use RRS + Undev";
+  $("sheetBody").innerHTML=`
+    <div class="kv" style="grid-template-columns:1fr">
+      <span><b style="color:var(--ink)">Blue areas</b> are the rural roadsides on the slashing program. <b style="color:var(--ink)">Purple areas</b> are council's undeveloped reserves.</span>
+      <span><b style="color:var(--ink)">The chips at the bottom</b> turn each layer on and off.</span>
+      <span><b style="color:var(--ink)">Tap one</b> to see its name, size and asset number, and to get directions in Google Maps.</span>
+      <span><b style="color:var(--ink)">The target button</b> shows where you are (the orange dot), and the bar at the top tells you which roadside you're on (or the nearest one).</span>
+      <span><b style="color:var(--ink)">Search</b> finds a roadside by road name, suburb or asset number. With your location on, it lists the closest first. At the bottom of the list, <b style="color:var(--ink)">Export roadside list</b> gives you a spreadsheet (CSV) of every roadside.</span>
+      <span><b style="color:var(--ink)">The layers button</b> switches between satellite, satellite with road names, and a street map.</span>
+      <span>Road names appear on the roadsides when you zoom in.</span>
+    </div>
+    ${isStandalone()?"":`<button class="btn primary" id="helpA2hs">Add RRS + Undev to your home screen</button>`}
+    <div class="note">The map comes straight from City of Casey Open Data each time you open it, so it's always the current program. It keeps the last copy, so it still works with no signal.</div>`;
+  $("sheet").classList.remove("hidden");
+  if($("helpA2hs")) $("helpA2hs").onclick=addToHome;
+};
+
+/* ---------- add to home screen ----------
+   Android Chrome hands us its own "add" prompt (beforeinstallprompt); everywhere else
+   (iPhone Safari, Samsung Internet, Firefox) we show the steps for that browser instead.
+   The bar shows once a roadside map has loaded, never inside the home-screen app itself,
+   and "✕" hides it for good (it stays in the ? help). */
+let homePrompt=null;
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); homePrompt=e; });
+addEventListener("appinstalled",()=>{ $("a2hs").classList.remove("show"); lsSet("rrs_a2hs_done",true); toast("Added. Open RRS + Undev from your home screen next time."); });
+function maybeOfferHome(){
+  if(isStandalone() || lsGet("rrs_a2hs_done",false) || $("updBar").classList.contains("show")) return;
+  setTimeout(()=>{ if(!$("updBar").classList.contains("show")) $("a2hs").classList.add("show"); }, 2500);
+}
+async function addToHome(){
+  $("a2hs").classList.remove("show");
+  if(homePrompt){
+    homePrompt.prompt();
+    const c=await homePrompt.userChoice.catch(()=>null); homePrompt=null;
+    if(c && c.outcome==="accepted") lsSet("rrs_a2hs_done",true);
+    return;
+  }
+  const ua=navigator.userAgent, ios=/iphone|ipad|ipod/i.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1), samsung=/SamsungBrowser/i.test(ua);
+  const steps = ios
+    ? `<li>Tap the <b>Share</b> button (the square with an arrow) at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li>`
+    : samsung
+    ? `<li>Tap the <b>☰ menu</b> at the bottom right.</li><li>Tap <b>Add page to</b>, then <b>Home screen</b>.</li><li>Tap <b>Add</b>.</li>`
+    : `<li>Tap the <b>⋮ menu</b> at the top right of the browser.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>).</li><li>Tap <b>Add</b>.</li>`;
+  selKey=null; if(roadLayer) roadLayer.setStyle(roadStyle);
+  $("sheetTitle").textContent="Add RRS + Undev to your home screen";
+  $("sheetBody").innerHTML=`<ol class="steps">${steps}</ol><div class="note">RRS then sits on your home screen with the road icon and opens full screen like an app.</div>`;
+  $("sheet").classList.remove("hidden");
+}
+$("a2hsGo").onclick=addToHome;
+$("a2hsNo").onclick=()=>{ $("a2hs").classList.remove("show"); lsSet("rrs_a2hs_done",true); toast("No worries. It's in the ? help if you want it later."); };
+
+/* ---------- updates + offline ---------- */
+if("serviceWorker" in navigator){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    const check=()=>reg.update().catch(()=>{});
+    document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
+    setInterval(check,10*60*1000);
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(had){ $("updBar").classList.add("show"); $("a2hs").classList.remove("show"); }
+    else fetch(API).catch(()=>{});   // very first visit: the data loaded before the worker took over, so fetch once more to keep an offline copy
+  });
+  $("updGo").onclick=()=>location.reload();
+}
+loadRoads();
+</script>
+</body>
+</html>
