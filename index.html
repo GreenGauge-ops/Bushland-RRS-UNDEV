@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>RRS + Undev</title>
+<title>Reserves</title>
 <meta name="theme-color" content="#1f2d1f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -117,9 +117,9 @@ input.q{width:100%;border:1px solid var(--line);border-radius:var(--r);padding:1
 </head>
 <body>
 <header>
-  <h1>RRS<small id="subline">Roadsides &amp; undeveloped reserves · City of Casey</small></h1>
+  <h1>Reserves<small id="subline">Roadsides &amp; undeveloped reserves · City of Casey</small></h1>
   <button class="hbtn" id="helpBtn" aria-label="How to use">?</button>
-  <button class="hbtn" id="searchBtn" aria-label="Find a roadside">
+  <button class="hbtn" id="searchBtn" aria-label="Find a reserve">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
   </button>
 </header>
@@ -141,7 +141,7 @@ input.q{width:100%;border:1px solid var(--line);border-radius:var(--r);padding:1
   </div>
 </div>
 <div id="toast"></div>
-<div id="a2hs"><img src="icon-192.png" alt=""><span><b>Add RRS + Undev to your home screen</b>Opens like an app.</span><button class="go" id="a2hsGo">Add</button><button class="no" id="a2hsNo" aria-label="Not now">✕</button></div>
+<div id="a2hs"><img src="icon-192.png" alt=""><span><b>Add Reserves to your home screen</b>Opens like an app.</span><button class="go" id="a2hsGo">Add</button><button class="no" id="a2hsNo" aria-label="Not now">✕</button></div>
 <div id="updBar"><span>New version ready</span><button id="updGo">Refresh</button></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -197,7 +197,7 @@ let roads=null, byKey={}, roadLayer=null, labelLayer=L.layerGroup(), selKey=null
 let fetchedAt=null, fromCache=false;
 
 async function loadRoads(){
-  $("msg").classList.remove("hidden"); $("msg").textContent="Loading roadsides…";
+  $("msg").classList.remove("hidden"); $("msg").textContent="Loading reserves…";
   let res;
   try{
     res = await fetch(API,{cache:"no-store"});
@@ -327,9 +327,9 @@ map.on("click",()=>{ if(Date.now()-lastLayerClick<80) return; $("layerMenu").cla
 $("searchBtn").onclick=()=>{
   if(!roads) return;
   selKey=null; roadLayer.setStyle(roadStyle);
-  $("sheetTitle").textContent="Find a roadside";
+  $("sheetTitle").textContent="Find a reserve";
   $("sheetBody").innerHTML=`<input class="q" id="q" placeholder="Name, suburb or asset no." autocomplete="off"><ul class="list" id="qList"></ul>
-    <button class="btn" id="csvBtn" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Export roadside list (CSV)</button>
+    <button class="btn" id="csvBtn" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Export reserve list (CSV)</button>
     <div class="fresh" id="freshLine"></div>`;
   $("csvBtn").onclick=exportCSV;
   $("sheet").classList.remove("hidden");
@@ -396,7 +396,7 @@ function updateHere(){
   const n=nearestRoads(lastFix[0],lastFix[1])[0]; if(!n) return;
   hereKey=n.k; const name=esc(n.parts[0].properties.parkresname);
   const on=n.d<=ON_ROAD_M;
-  $("here").innerHTML = on ? `You're on <b>${name}</b>` : `Nearest roadside: <b>${name}</b>, ${fmtD(n.d)}`;
+  $("here").innerHTML = on ? `You're on <b>${name}</b>` : `Nearest reserve: <b>${name}</b>, ${fmtD(n.d)}`;
   $("here").classList.toggle("on",on); $("here").classList.add("show");
 }
 $("here").onclick=()=>{ if(hereKey) select(hereKey,true); };
@@ -404,18 +404,18 @@ $("here").onclick=()=>{ if(hereKey) select(hereKey,true); };
 /* ---------- help ---------- */
 $("helpBtn").onclick=()=>{
   selKey=null; if(roadLayer) roadLayer.setStyle(roadStyle);
-  $("sheetTitle").textContent="How to use RRS + Undev";
+  $("sheetTitle").textContent="How to use Reserves";
   $("sheetBody").innerHTML=`
     <div class="kv" style="grid-template-columns:1fr">
       <span><b style="color:var(--ink)">Blue areas</b> are the rural roadsides on the slashing program. <b style="color:var(--ink)">Purple areas</b> are council's undeveloped reserves.</span>
       <span><b style="color:var(--ink)">The chips at the bottom</b> turn each layer on and off.</span>
       <span><b style="color:var(--ink)">Tap one</b> to see its name, size and asset number, and to get directions in Google Maps.</span>
-      <span><b style="color:var(--ink)">The target button</b> shows where you are (the orange dot), and the bar at the top tells you which roadside you're on (or the nearest one).</span>
-      <span><b style="color:var(--ink)">Search</b> finds a roadside by road name, suburb or asset number. With your location on, it lists the closest first. At the bottom of the list, <b style="color:var(--ink)">Export roadside list</b> gives you a spreadsheet (CSV) of every roadside.</span>
+      <span><b style="color:var(--ink)">The target button</b> shows where you are (the orange dot), and the bar at the top tells you which reserve you're on (or the nearest one).</span>
+      <span><b style="color:var(--ink)">Search</b> finds a reserve by road name, suburb or asset number. With your location on, it lists the closest first. At the bottom of the list, <b style="color:var(--ink)">Export reserve list</b> gives you a spreadsheet (CSV) of every reserve.</span>
       <span><b style="color:var(--ink)">The layers button</b> switches between satellite, satellite with road names, and a street map.</span>
-      <span>Road names appear on the roadsides when you zoom in.</span>
+      <span>Names appear on the map when you zoom in.</span>
     </div>
-    ${isStandalone()?"":`<button class="btn primary" id="helpA2hs">Add RRS + Undev to your home screen</button>`}
+    ${isStandalone()?"":`<button class="btn primary" id="helpA2hs">Add Reserves to your home screen</button>`}
     <div class="note">The map comes straight from City of Casey Open Data each time you open it, so it's always the current program. It keeps the last copy, so it still works with no signal.</div>`;
   $("sheet").classList.remove("hidden");
   if($("helpA2hs")) $("helpA2hs").onclick=addToHome;
@@ -429,7 +429,7 @@ $("helpBtn").onclick=()=>{
 let homePrompt=null;
 const isStandalone=()=>matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
 addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); homePrompt=e; });
-addEventListener("appinstalled",()=>{ $("a2hs").classList.remove("show"); lsSet("rrs_a2hs_done",true); toast("Added. Open RRS + Undev from your home screen next time."); });
+addEventListener("appinstalled",()=>{ $("a2hs").classList.remove("show"); lsSet("rrs_a2hs_done",true); toast("Added. Open Reserves from your home screen next time."); });
 function maybeOfferHome(){
   if(isStandalone() || lsGet("rrs_a2hs_done",false) || $("updBar").classList.contains("show")) return;
   setTimeout(()=>{ if(!$("updBar").classList.contains("show")) $("a2hs").classList.add("show"); }, 2500);
@@ -449,8 +449,8 @@ async function addToHome(){
     ? `<li>Tap the <b>☰ menu</b> at the bottom right.</li><li>Tap <b>Add page to</b>, then <b>Home screen</b>.</li><li>Tap <b>Add</b>.</li>`
     : `<li>Tap the <b>⋮ menu</b> at the top right of the browser.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>).</li><li>Tap <b>Add</b>.</li>`;
   selKey=null; if(roadLayer) roadLayer.setStyle(roadStyle);
-  $("sheetTitle").textContent="Add RRS + Undev to your home screen";
-  $("sheetBody").innerHTML=`<ol class="steps">${steps}</ol><div class="note">RRS then sits on your home screen with the road icon and opens full screen like an app.</div>`;
+  $("sheetTitle").textContent="Add Reserves to your home screen";
+  $("sheetBody").innerHTML=`<ol class="steps">${steps}</ol><div class="note">Reserves then sits on your home screen with the map icon and opens full screen like an app.</div>`;
   $("sheet").classList.remove("hidden");
 }
 $("a2hsGo").onclick=addToHome;
