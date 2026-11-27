@@ -14,5 +14,5 @@ Static site, no build step. Cloudflare Pages: connect this repo, framework prese
 no build command, output directory `/`.
 Bump `VERSION` in `sw.js` on every deploy (the in-app "New version ready" bar relies on it).
 
-App icon: `icon-road.svg` is the picture; `sh icon-build.sh` writes icon-512.png / icon-192.png
-(needs ImageMagick 7 + Arial Black).
+App icon: `icon-map.svg` is the picture (top-down map: blue roadside, purple reserve, orange you-are-here);
+`sh icon-build.sh` writes icon-512.png / icon-192.png (needs ImageMagick 7).

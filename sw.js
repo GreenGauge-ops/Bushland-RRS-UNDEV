@@ -1,7 +1,7 @@
 /* RRS + Undev service worker. Bump VERSION on every deploy.
    App files + the roadside data are network-first: fresh when there's signal,
    last good copy when there isn't. Map tiles are left alone. */
-const VERSION = "rrsu-v1";
+const VERSION = "rrsu-v2";
 const DATA = "rrs-data";                       // roadside data lives in its own cache so a version bump doesn't throw it away
 const SHELL = ["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css","https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
