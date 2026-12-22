@@ -1,7 +1,7 @@
 # RRS + Undev (Roadsides & Undeveloped Reserves)
 
-Read-only map: City of Casey rural roadsides on the slashing program (blue) and council's
-undeveloped reserves (purple). Same app as RRS, under its own name so both can sit on a phone.
+Read-only map: City of Casey rural roadsides on the slashing program (purple) and council's
+undeveloped reserves (blue). Same app as RRS, under its own name so both can sit on a phone.
 
 - Pulls both layers **live** from Casey Open Data (`parks-reserves-ply-t1eam`,
   `prtype = "Roadside Slashing"` and `prtype = "Undeveloped Reserve"`) every time it opens with signal.

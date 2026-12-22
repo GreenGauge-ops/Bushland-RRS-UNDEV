@@ -157,7 +157,7 @@ const API = "https://data.casey.vic.gov.au/api/explore/v2.1/catalog/datasets/par
   + "?where=" + encodeURIComponent('prtype="Roadside Slashing"')
   + "&select=" + "t1key,parkresname,parkresaddress,suburb,ward,prarea_m2,melwayref,latitude,longitude,gismoddate,geo_shape";
 const API_UNDEV = API.replace(encodeURIComponent('prtype="Roadside Slashing"'), encodeURIComponent('prtype="Undeveloped Reserve"'));
-const KIND = {road:{label:"Roadside", many:"Roadsides", col:"#2f9bff", sel:"#4fb8ff"}, undev:{label:"Undeveloped reserve", many:"Undeveloped reserves", col:"#b27bff", sel:"#cfa8ff"}};
+const KIND = {road:{label:"Roadside", many:"Roadsides", col:"#b27bff", sel:"#cfa8ff"}, undev:{label:"Undeveloped reserve", many:"Undeveloped reserves", col:"#2f9bff", sel:"#4fb8ff"}};
 const showKind = Object.assign({road:true, undev:true}, lsGet("rrs_kinds",{}));
 const ON_ROAD_M = 25;      // within this many metres of a roadside counts as "on" it
 
@@ -407,7 +407,7 @@ $("helpBtn").onclick=()=>{
   $("sheetTitle").textContent="How to use Reserves";
   $("sheetBody").innerHTML=`
     <div class="kv" style="grid-template-columns:1fr">
-      <span><b style="color:var(--ink)">Blue areas</b> are the rural roadsides on the slashing program. <b style="color:var(--ink)">Purple areas</b> are council's undeveloped reserves.</span>
+      <span><b style="color:var(--ink)">Purple areas</b> are the rural roadsides on the slashing program. <b style="color:var(--ink)">Blue areas</b> are council's undeveloped reserves.</span>
       <span><b style="color:var(--ink)">The chips at the bottom</b> turn each layer on and off.</span>
       <span><b style="color:var(--ink)">Tap one</b> to see its name, size and asset number, and to get directions in Google Maps.</span>
       <span><b style="color:var(--ink)">The target button</b> shows where you are (the orange dot), and the bar at the top tells you which reserve you're on (or the nearest one).</span>
