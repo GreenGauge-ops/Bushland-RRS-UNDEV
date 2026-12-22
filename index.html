@@ -153,6 +153,10 @@ input.q{width:100%;border:1px solid var(--line);border-radius:var(--r);padding:1
    prtype = "Roadside Slashing") every time it opens with signal; the
    service worker keeps the last copy so it still works with no signal.
    ============================================================ */
+// Assets we have taken off our maps ourselves (council's data still lists them). Add the asset number (t1key) to hide another.
+const REMOVED = new Set([
+  "10228256",   // Station Street End Undeveloped, Cranbourne
+]);
 const API = "https://data.casey.vic.gov.au/api/explore/v2.1/catalog/datasets/parks-reserves-ply-t1eam/exports/geojson"
   + "?where=" + encodeURIComponent('prtype="Roadside Slashing"')
   + "&select=" + "t1key,parkresname,parkresaddress,suburb,ward,prarea_m2,melwayref,latitude,longitude,gismoddate,geo_shape";
@@ -219,6 +223,7 @@ async function loadRoads(){
 }
 function build(){
   byKey={};
+  roads.features = roads.features.filter(f=>!REMOVED.has(String(f.properties.t1key)));
   roads.features.forEach(f=>{ const p=f.properties; (byKey[p.t1key]=byKey[p.t1key]||[]).push(f); });
   if(roadLayer) map.removeLayer(roadLayer);
   roadLayer = L.geoJSON(roads,{pane:"roads",renderer:L.canvas({pane:"roads",padding:.5,tolerance:10}),style:roadStyle,
